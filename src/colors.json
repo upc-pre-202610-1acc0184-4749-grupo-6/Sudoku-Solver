@@ -4,5 +4,7 @@
     "ProgramColor": "#000000",
     "ErrorColor": "#DC143C",
     "ButtonColor": "#d29bfd",
+    "ButtonColor2": "#8B5CF6",
+    "ButtonColor3": "#5938C4",
     "ButtonHoverColor": "#bf74f9"
 }
