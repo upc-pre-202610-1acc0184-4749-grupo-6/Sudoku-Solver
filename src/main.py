@@ -8,6 +8,8 @@ import subprocess
 import sys
 import time
 import threading
+import platform
+from tkinter import colorchooser, ttk
 
 from solver import SudokuSolver
 from model import ConstraintGraph, SudokuBoard
@@ -15,7 +17,7 @@ from model import ConstraintGraph, SudokuBoard
 # App Info
 AppName = "Sudoku Studio"
 AppDescription = "NxN Sudoku Puzzle Generator and Solver. Motor de Heuristica con Backtracking y Poda (CSP) - CC184"
-version = "1.0.0"
+version = "1.1.0"
 
 # Main Window
 main_window = Tk()
@@ -23,12 +25,149 @@ main_window.title(AppName + " v" + version)
 main_window.geometry("1220x860")
 main_window.minsize(1050, 780)
 
+# default colors
 UserColor = "#5938C4"
 AlgorithmColor = "#d29bfd"
 ProgramColor = "#000000"
 ErrorColor = "#DC143C"
 ButtonColor = "#d29bfd"
 ButtonHoverColor = "#bf74f9"
+
+# change Color
+COLOR_VARS = [
+    "UserColor",
+    "AlgorithmColor",
+    "ProgramColor",
+    "ErrorColor",
+    "ButtonColor",
+    "ButtonHoverColor",
+]
+
+def open_color_window():
+    win = tk.Toplevel(main_window)
+    win.title("Change Color")
+    win.geometry("320x180")
+    win.transient(main_window)  # keep the panel on top of the main window
+    win.grab_set()  # make the panel modal
+
+    ttk.Label(win, text="Select a color for:").pack(pady=(15, 5))
+
+    selected_var = tk.StringVar(value=COLOR_VARS[0])
+    combo = ttk.Combobox(
+        win,
+        textvariable=selected_var,
+        values=COLOR_VARS,
+        state="readonly",
+        width=25,
+    )
+    combo.pack(pady=5)
+
+    current_hex_label = ttk.Label(win, text=f"Actual: {globals()[selected_var.get()]}")
+    current_hex_label.pack(pady=5)
+
+    def sync_label(*_args):
+        current_hex_label.config(text=f"Actual: {globals()[selected_var.get()]}")
+
+    selected_var.trace_add("write", sync_label)
+
+    def pick_color():
+        var_name = selected_var.get()
+        initial = globals()[var_name]
+        # askcolor devuelve ((r, g, b), "#rrggbb"); si cancelan, devuelve (None, None)
+        _, hex_color = colorchooser.askcolor(
+            color=initial,
+            title=f"Choose color for {var_name}",
+            parent=win,
+        )
+        if hex_color:
+            globals()[var_name] = hex_color
+            current_hex_label.config(text=f"Actual: {hex_color}")
+            # Aquí llamaremos en el siguiente paso a tu función que repinta la UI
+
+    ttk.Button(win, text="Choose color...", command=pick_color).pack(pady=12)
+
+#menu
+menu_bar = tk.Menu(main_window)
+main_window.config(menu=menu_bar)
+
+if platform.system() == "Darwin":
+    app_menu = tk.Menu(menu_bar, name='apple')
+    menu_bar.add_cascade(menu=app_menu)
+    app_menu.add_command(
+        label=f"Acerca de {AppName}",
+        command=lambda: messagebox.showinfo(AppName, f"{AppDescription}\nVersión {version}")
+    )
+    app_menu.add_separator()
+
+Lan_Var = [
+    "English",
+    "日本語",
+    "Español"
+]
+
+def open_language_window():
+    win = tk.Toplevel(main_window)
+    win.title("Change Language")
+    win.geometry("320x160")
+    win.transient(main_window)  # keep the panel on top of the main window
+    win.grab_set()  # make the panel modal
+
+    ttk.Label(win, text="Select a language:").pack(pady=(15, 5))
+
+    selected_var = tk.StringVar(value=Lan_Var[0])
+    combo = ttk.Combobox(
+        win,
+        textvariable=selected_var,
+        values=Lan_Var,
+        state="readonly",
+        width=25,
+    )
+    combo.pack(pady=5)
+
+    current_lan_label = ttk.Label(win, text=f"Actual: {globals()[selected_var.get()]}")
+    current_lan_label.pack(pady=5)
+
+    def sync_label(*_args):
+        current_lan_label.config(text=f"Actual: {globals()[selected_var.get()]}")
+
+    selected_var.trace_add("write", sync_label)
+
+    def change_lan():
+        pass  # Placeholder for future implementation of language settings
+
+# menu file
+file_menu = tk.Menu(menu_bar, tearoff=0)
+menu_bar.add_cascade(label="File", menu=file_menu)
+# file_menu.add_command(label="New", command=lambda: print("New"))
+# file_menu.add_command(label="Open", command=lambda: print("Open"))
+# file_menu.add_command(label="Save", command=lambda: print("Save"))
+# file_menu.add_separator()
+file_menu.add_command(label="Exit", command=main_window.quit)
+
+# menu Settings
+settings_menu = tk.Menu(menu_bar, tearoff=0)
+menu_bar.add_cascade(label="Settings", menu=settings_menu)
+
+appearance_menu = tk.Menu(settings_menu, tearoff=0)
+appearance_menu.add_command(label="Color Change", command=open_color_window)
+appearance_menu.add_command(label="Theme", state="disabled")
+
+settings_menu.add_cascade(label="Appearance", menu=appearance_menu)
+
+settings_menu.add_separator()
+settings_menu.add_command(
+    label="Language", 
+    command=open_language_window, 
+    state="disabled"                      
+)
+
+# menu Help
+help_menu = tk.Menu(menu_bar, tearoff=0)
+menu_bar.add_cascade(label="Help", menu=help_menu)
+help_menu.add_command(
+    label="About " + AppName,
+    command=lambda: messagebox.showinfo("About ", f"{AppName} v{version}\n{AppDescription}")
+)
 
 def get_system_theme(window) -> str:
     """Return 'dark' or 'light' first macOS and support for Windows."""
