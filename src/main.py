@@ -15,6 +15,19 @@ import json
 from solver import SudokuSolver
 from model import ConstraintGraph, SudokuBoard
 
+def get_resource_path(relative_path: str) -> str:
+    """Resolve paths both in development and inside PyInstaller / Flatpak bundles."""
+    if hasattr(sys, "_MEIPASS"):
+        return os.path.join(sys._MEIPASS, relative_path)
+    project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+    return os.path.join(project_root, relative_path)
+
+def get_user_config_path(filename: str) -> str:
+    """Store writable user settings in ~/.sudoku_studio so packaged apps never fail on read-only paths."""
+    config_dir = os.path.join(os.path.expanduser("~"), ".sudoku_studio")
+    os.makedirs(config_dir, exist_ok=True)
+    return os.path.join(config_dir, filename)
+
 # App Info
 AppName = "Sudoku Studio"
 AppDescription = "NxN Sudoku Puzzle Generator and Solver. Motor de Heuristica con Backtracking y Poda (CSP) - CC184"
@@ -43,7 +56,7 @@ DEFAULT_COLORS = {
     "ButtonHoverColor": "#bf74f9",
 }
 
-CONFIG_FILE = os.path.join(os.path.dirname(__file__), "colors.json")
+CONFIG_FILE = get_user_config_path("colors.json")
 
 # change Color
 COLOR_VARS = [
@@ -69,7 +82,6 @@ def load_colors() -> dict:
         except (json.JSONDecodeError, OSError):
             pass
     return colors
-
 
 def save_colors():
     current = {key: globals()[key] for key in DEFAULT_COLORS}
