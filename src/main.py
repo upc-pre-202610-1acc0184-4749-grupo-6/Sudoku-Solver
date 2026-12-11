@@ -25,7 +25,7 @@ Team_Info = "Peruvian University of Applied Sciences (UPC)"
 Team_Leader = " Team Leader: Pareja Calloapaza, Marcelo Fausto (Software Engineer)"
 Team_Member1 = " - Kobashigawa Ugaz, Rio Ami Jinko (Software Engineer)"
 Team_Member2 = " - Riveros Mera, Jennifer Yamilet (Software Engineer)"
-
+ 
 # Main Window
 main_window = Tk()
 main_window.title(AppName + " v" + version)
@@ -99,14 +99,9 @@ def open_color_window():
     ttk.Label(win, text="Select a color for:").pack(pady=(15, 5))
 
     selected_var = tk.StringVar(value=COLOR_VARS[0])
-    combo = ttk.Combobox(
-        win,
-        textvariable=selected_var,
-        values=COLOR_VARS,
-        state="readonly",
-        width=25,
-    )
-    combo.pack(pady=5)
+    option_menu = tk.OptionMenu(win, selected_var, *COLOR_VARS)
+    option_menu.config(font=("Courier New", 10), width=22)
+    option_menu.pack(pady=5)
 
     preview_frame = ttk.Frame(win)
     preview_frame.pack(pady=8)
@@ -122,7 +117,6 @@ def open_color_window():
 
     hex_label = ttk.Label(preview_frame, text=f"Current: {globals()[selected_var.get()]}")
     hex_label.pack(side="left")
-
 
     def refresh_preview(*_args):
         current_hex = globals()[selected_var.get()]
@@ -191,14 +185,9 @@ def open_language_window():
     ttk.Label(win, text="Select a language:").pack(pady=(15, 5))
 
     selected_var = tk.StringVar(value=Lan_Var[0])
-    combo = ttk.Combobox(
-        win,
-        textvariable=selected_var,
-        values=Lan_Var,
-        state="readonly",
-        width=25,
-    )
-    combo.pack(pady=5)
+    option_menu = tk.OptionMenu(win, selected_var, *Lan_Var)
+    option_menu.config(font=("Courier New", 10), width=22)
+    option_menu.pack(pady=5)
 
     current_lan_label = ttk.Label(win, text=f"Actual: {globals()[selected_var.get()]}")
     current_lan_label.pack(pady=5)
