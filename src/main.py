@@ -18,6 +18,12 @@ from model import ConstraintGraph, SudokuBoard
 AppName = "Sudoku Studio"
 AppDescription = "NxN Sudoku Puzzle Generator and Solver. Motor de Heuristica con Backtracking y Poda (CSP) - CC184"
 version = "1.1.0"
+Team = "Group 6"
+Course = "Complexity and Algorithms (CC184) - 2026-02"
+Team_Info = "Peruvian University of Applied Sciences (UPC)"
+Team_Leader = " Team Leader: Pareja Calloapaza, Marcelo Fausto (Software Engineer)"
+Team_Member1 = " - Kobashigawa Ugaz, Rio Ami Jinko (Software Engineer)"
+Team_Member2 = " - Riveros Mera, Jennifer Yamilet (Software Engineer)"
 
 # Main Window
 main_window = Tk()
@@ -166,7 +172,7 @@ help_menu = tk.Menu(menu_bar, tearoff=0)
 menu_bar.add_cascade(label="Help", menu=help_menu)
 help_menu.add_command(
     label="About " + AppName,
-    command=lambda: messagebox.showinfo("About ", f"{AppName} v{version}\n{AppDescription}")
+    command=lambda: messagebox.showinfo("About ", f"{AppName} v{version}\n{AppDescription}\nTeam: {Team}\n{Team_Info}\nCourse: {Course}\n{Team_Info}\nMembers: \n{Team_Leader} \n{Team_Member1} \n{Team_Member2}")
 )
 
 def get_system_theme(window) -> str:
