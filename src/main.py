@@ -10,6 +10,7 @@ import time
 import threading
 import platform
 from tkinter import colorchooser, ttk
+import json
 
 from solver import SudokuSolver
 from model import ConstraintGraph, SudokuBoard
@@ -18,6 +19,12 @@ from model import ConstraintGraph, SudokuBoard
 AppName = "Sudoku Studio"
 AppDescription = "NxN Sudoku Puzzle Generator and Solver. Motor de Heuristica con Backtracking y Poda (CSP) - CC184"
 version = "1.1.0"
+Team = "Group 6"
+Course = "Complexity and Algorithms (CC184) - 2026-02"
+Team_Info = "Peruvian University of Applied Sciences (UPC)"
+Team_Leader = " Team Leader: Pareja Calloapaza, Marcelo Fausto (Software Engineer)"
+Team_Member1 = " - Kobashigawa Ugaz, Rio Ami Jinko (Software Engineer)"
+Team_Member2 = " - Riveros Mera, Jennifer Yamilet (Software Engineer)"
 
 # Main Window
 main_window = Tk()
@@ -25,13 +32,16 @@ main_window.title(AppName + " v" + version)
 main_window.geometry("1220x860")
 main_window.minsize(1050, 780)
 
-# default colors
-UserColor = "#5938C4"
-AlgorithmColor = "#d29bfd"
-ProgramColor = "#000000"
-ErrorColor = "#DC143C"
-ButtonColor = "#d29bfd"
-ButtonHoverColor = "#bf74f9"
+DEFAULT_COLORS = {
+    "UserColor": "#5938C4",
+    "AlgorithmColor": "#d29bfd",
+    "ProgramColor": "#000000",
+    "ErrorColor": "#DC143C",
+    "ButtonColor": "#d29bfd",
+    "ButtonHoverColor": "#bf74f9",
+}
+
+CONFIG_FILE = os.path.join(os.path.dirname(__file__), "colors.json")
 
 # change Color
 COLOR_VARS = [
@@ -43,12 +53,42 @@ COLOR_VARS = [
     "ButtonHoverColor",
 ]
 
+def load_colors() -> dict:
+    colors = DEFAULT_COLORS.copy()
+    if os.path.exists(CONFIG_FILE):
+        try:
+            with open(CONFIG_FILE, "r", encoding="utf-8") as f:
+                saved = json.load(f)
+                for key in DEFAULT_COLORS:
+                    if key in saved and isinstance(saved[key], str):
+                        colors[key] = saved[key]
+        except (json.JSONDecodeError, OSError):
+            pass
+    return colors
+
+
+def save_colors():
+    current = {key: globals()[key] for key in DEFAULT_COLORS}
+    with open(CONFIG_FILE, "w", encoding="utf-8") as f:
+        json.dump(current, f, indent=4)
+
+# default colors
+_loaded_colors = load_colors()
+UserColor = _loaded_colors["UserColor"]
+AlgorithmColor = _loaded_colors["AlgorithmColor"]
+ProgramColor = _loaded_colors["ProgramColor"]
+ErrorColor = _loaded_colors["ErrorColor"]
+ButtonColor = _loaded_colors["ButtonColor"]
+ButtonHoverColor = _loaded_colors["ButtonHoverColor"]
+
 def open_color_window():
     win = tk.Toplevel(main_window)
     win.title("Change Color")
     win.geometry("320x180")
     win.transient(main_window)  # keep the panel on top of the main window
     win.grab_set()  # make the panel modal
+
+    color_keys = list(DEFAULT_COLORS.keys())
 
     ttk.Label(win, text="Select a color for:").pack(pady=(15, 5))
 
@@ -62,29 +102,58 @@ def open_color_window():
     )
     combo.pack(pady=5)
 
-    current_hex_label = ttk.Label(win, text=f"Actual: {globals()[selected_var.get()]}")
-    current_hex_label.pack(pady=5)
+    preview_frame = ttk.Frame(win)
+    preview_frame.pack(pady=8)
 
-    def sync_label(*_args):
-        current_hex_label.config(text=f"Actual: {globals()[selected_var.get()]}")
+    swatch = tk.Label(
+        preview_frame,
+        width=3,
+        bg=globals()[selected_var.get()],
+        relief="solid",
+        borderwidth=1,
+    )
+    swatch.pack(side="left", padx=(0, 8))
 
-    selected_var.trace_add("write", sync_label)
+    hex_label = ttk.Label(preview_frame, text=f"Current: {globals()[selected_var.get()]}")
+    hex_label.pack(side="left")
+
+
+    def refresh_preview(*_args):
+        current_hex = globals()[selected_var.get()]
+        swatch.config(bg=current_hex)
+        hex_label.config(text=f"Current: {current_hex}")
+
+    selected_var.trace_add("write", refresh_preview)
 
     def pick_color():
         var_name = selected_var.get()
-        initial = globals()[var_name]
-        # askcolor devuelve ((r, g, b), "#rrggbb"); si cancelan, devuelve (None, None)
         _, hex_color = colorchooser.askcolor(
-            color=initial,
+            color=globals()[var_name],
             title=f"Choose color for {var_name}",
             parent=win,
         )
         if hex_color:
             globals()[var_name] = hex_color
-            current_hex_label.config(text=f"Actual: {hex_color}")
-            # Aquí llamaremos en el siguiente paso a tu función que repinta la UI
+            save_colors()
+            refresh_preview()
 
-    ttk.Button(win, text="Choose color...", command=pick_color).pack(pady=12)
+    def reset_colors():
+        if messagebox.askyesno(
+            "Reset Colors",
+            "Restore all colors to their default values?",
+            parent=win,
+        ):
+            for key, default_val in DEFAULT_COLORS.items():
+                globals()[key] = default_val
+            save_colors()
+            refresh_preview()
+            # Call your UI repaint function here if you have one
+
+    btn_frame = ttk.Frame(win)
+    btn_frame.pack(pady=14)
+
+    ttk.Button(btn_frame, text="Pick Color...", command=pick_color).pack(side="left", padx=6)
+    ttk.Button(btn_frame, text="Reset", command=reset_colors).pack(side="left", padx=6)
 
 #menu
 menu_bar = tk.Menu(main_window)
@@ -166,7 +235,7 @@ help_menu = tk.Menu(menu_bar, tearoff=0)
 menu_bar.add_cascade(label="Help", menu=help_menu)
 help_menu.add_command(
     label="About " + AppName,
-    command=lambda: messagebox.showinfo("About ", f"{AppName} v{version}\n{AppDescription}")
+    command=lambda: messagebox.showinfo("About ", f"{AppName} v{version}\n{AppDescription}\nTeam: {Team}\n{Team_Info}\nCourse: {Course}\n{Team_Info}\nMembers: \n{Team_Leader} \n{Team_Member1} \n{Team_Member2}")
 )
 
 def get_system_theme(window) -> str:
