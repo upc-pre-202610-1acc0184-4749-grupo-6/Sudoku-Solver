@@ -38,6 +38,8 @@ DEFAULT_COLORS = {
     "ProgramColor": "#000000",
     "ErrorColor": "#DC143C",
     "ButtonColor": "#d29bfd",
+    "ButtonColor2": "#8B5CF6",
+    "ButtonColor3": "#5938C4",
     "ButtonHoverColor": "#bf74f9",
 }
 
@@ -50,6 +52,8 @@ COLOR_VARS = [
     "ProgramColor",
     "ErrorColor",
     "ButtonColor",
+    "ButtonColor2",
+    "ButtonColor3",
     "ButtonHoverColor",
 ]
 
@@ -79,6 +83,8 @@ AlgorithmColor = _loaded_colors["AlgorithmColor"]
 ProgramColor = _loaded_colors["ProgramColor"]
 ErrorColor = _loaded_colors["ErrorColor"]
 ButtonColor = _loaded_colors["ButtonColor"]
+ButtonColor2 = _loaded_colors["ButtonColor2"]
+ButtonColor3 = _loaded_colors["ButtonColor3"]
 ButtonHoverColor = _loaded_colors["ButtonHoverColor"]
 
 def open_color_window():
@@ -136,6 +142,7 @@ def open_color_window():
             globals()[var_name] = hex_color
             save_colors()
             refresh_preview()
+            apply_colors()
 
     def reset_colors():
         if messagebox.askyesno(
@@ -147,7 +154,7 @@ def open_color_window():
                 globals()[key] = default_val
             save_colors()
             refresh_preview()
-            # Call your UI repaint function here if you have one
+            apply_colors()
 
     btn_frame = ttk.Frame(win)
     btn_frame.pack(pady=14)
@@ -269,21 +276,26 @@ def get_system_theme(window) -> str:
 
     return "dark"
 
+rounded_buttons = []
 class RoundedButton(tk.Canvas):
-    def __init__(self, parent, text, command=None, bg_color=AlgorithmColor, text_color="white", radius=15, width=180, height=40, font=("Courier New", 12)):
+    def __init__(self, parent, text, command=None, bg_color=AlgorithmColor, text_color="white", radius=15, width=180, height=40, font=("Courier New", 12), color_role=None):
         super().__init__(parent, width=width, height=height, bg=parent.cget("bg"), highlightthickness=0, bd=0)
         self.command = command
         self.bg_color = bg_color
         self.text_color = text_color
+        self.color_role = color_role  # "ButtonColor", "AlgorithmColor", o None para fijo
         
-        # Dibujar la forma redondeada
         self.rect = self.create_rounded_rect(0, 0, width, height, radius, fill=bg_color, outline="", tags="btn")
         self.text = self.create_text(width / 2, height / 2, text=text, fill=text_color, font=font, tags="btn")
         
-        # Eventos de interacción (clic y efectos visuales opcionales)
         self.tag_bind("btn", "<Button-1>", self._on_click)
         self.tag_bind("btn", "<Enter>", self._on_hover)
         self.tag_bind("btn", "<Leave>", self._on_leave)
+        rounded_buttons.append(self)
+
+    def set_bg_color(self, new_color):
+        self.bg_color = new_color
+        self.itemconfig(self.rect, fill=new_color)
 
     def create_rounded_rect(self, x1, y1, x2, y2, radius, **kwargs):
         points = [
@@ -320,6 +332,36 @@ class RoundedButton(tk.Canvas):
 
     def _on_leave(self, event):
         self.itemconfig(self.rect, fill=self.bg_color)
+
+def apply_colors():
+    # 1. Actualizar botones redondeados que dependen de variables globales
+    for btn in rounded_buttons:
+        if btn.color_role == "ButtonColor":
+            btn.set_bg_color(ButtonColor)
+        elif btn.color_role == "ButtonColor2":
+            btn.set_bg_color(ButtonColor2)
+        elif btn.color_role == "ButtonColor3":
+            btn.set_bg_color(ButtonColor3)
+        elif btn.color_role == "AlgorithmColor":
+            btn.set_bg_color(AlgorithmColor)
+
+    # 2. Actualizar celdas existentes del tablero
+    for _, entry in entries.items():
+        if not entry.winfo_exists():
+            continue
+        current_state = str(entry.cget("state"))
+        current_fg = str(entry.cget("fg"))
+
+        # Si está en rojo de error, mantener ErrorColor
+        if current_fg.lower() == ErrorColor.lower():
+            entry.config(fg=ErrorColor)
+        elif current_state == "readonly":
+            # Si tiene fondo lavanda de algoritmo resuelto, conservarlo; si no, usar ProgramColor
+            ro_bg = str(entry.cget("readonlybackground")).lower()
+            if ro_bg != "#ede9fe":
+                entry.config(fg=ProgramColor, readonlybackground="white")
+        else:
+            entry.config(fg=UserColor, bg="white")
 
 Cells = 0
 Edges = 0
@@ -1943,19 +1985,19 @@ State_Val()
 ButtonsFrame = Frame(main_window)
 ButtonsFrame.pack(pady=8)
 
-RandomGenBTN = RoundedButton(ButtonsFrame, command=RandomBTN_Click, text="Generar Aleatorio", bg_color=ButtonColor, text_color="white", radius=14, width=200, height=36, font=("Courier New", 11, "bold"))
+RandomGenBTN = RoundedButton(ButtonsFrame, command=RandomBTN_Click, text="Generar Aleatorio", bg_color=ButtonColor, text_color="white", radius=14, width=200, height=36, font=("Courier New", 11, "bold"), color_role="ButtonColor")
 RandomGenBTN.pack(side=LEFT, padx=8)
 
-CreateBTN = RoundedButton(ButtonsFrame, command=CreateBTN_Click, text="Crear Propio", bg_color=ButtonColor, text_color="white", radius=14, width=180, height=36, font=("Courier New", 11, "bold"))
+CreateBTN = RoundedButton(ButtonsFrame, command=CreateBTN_Click, text="Crear Propio", bg_color=ButtonColor, text_color="white", radius=14, width=180, height=36, font=("Courier New", 11, "bold"), color_role="ButtonColor")
 CreateBTN.pack(side=LEFT, padx=8)
 
-ResolveBTN = RoundedButton(ButtonsFrame, command=AutoResolveBTN_Click, text="Resolver Ahora", bg_color=ButtonColor, text_color="white", radius=14, width=190, height=36, font=("Courier New", 11, "bold"))
+ResolveBTN = RoundedButton(ButtonsFrame, command=AutoResolveBTN_Click, text="Resolver Ahora", bg_color=ButtonColor, text_color="white", radius=14, width=190, height=36, font=("Courier New", 11, "bold"), color_role="ButtonColor")
 ResolveBTN.pack(side=LEFT, padx=8)
 
-SendButton = RoundedButton(ButtonsFrame, command=SubmitBTN_Click, text="Comprobar (Submit)", bg_color="#8B5CF6", text_color="white", radius=14, width=210, height=36, font=("Courier New", 11, "bold"))
+SendButton = RoundedButton(ButtonsFrame, command=SubmitBTN_Click, text="Comprobar (Submit)", bg_color=ButtonColor2, text_color="white", radius=14, width=210, height=36, font=("Courier New", 11, "bold"), color_role="ButtonColor2")
 SendButton.pack(side=LEFT, padx=8)
 
-MassiveBtn = RoundedButton(ButtonsFrame, command=open_massive_49x49_inspector, text="🌐 Grafo Masivo 49x49", bg_color="#5938C4", text_color="white", radius=14, width=210, height=36, font=("Courier New", 11, "bold"))
+MassiveBtn = RoundedButton(ButtonsFrame, command=open_massive_49x49_inspector, text="🌐 Grafo Masivo 49x49", bg_color=ButtonColor3, text_color="white", radius=14, width=210, height=36, font=("Courier New", 11, "bold"), color_role="ButtonColor3")
 MassiveBtn.pack(side=LEFT, padx=8)
 
 # Sudoku Board Frame
