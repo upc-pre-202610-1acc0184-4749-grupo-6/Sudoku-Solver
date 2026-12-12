@@ -700,9 +700,9 @@ def set_values(entries):
         k = 3
 
     # 2. Read dataset files (sudoku_nodes.csv and sudoku_edges.csv)
-    base_dir = os.path.dirname(os.path.abspath(__file__))
-    nodes_path = os.path.join(base_dir, "..", "dataset", "sudoku_nodes.csv")
-    edges_path = os.path.join(base_dir, "..", "dataset", "sudoku_edges.csv")
+    #base_dir = os.path.dirname(os.path.abspath(__file__))
+    nodes_path = get_resource_path(os.path.join("dataset", "sudoku_nodes.csv"))
+    edges_path = get_resource_path(os.path.join("dataset", "sudoku_edges.csv"))
 
     if os.path.exists(nodes_path) and os.path.exists(edges_path):
         nodes_df = pd.read_csv(nodes_path)
@@ -745,8 +745,7 @@ def validate_sudoku_solution():
         size = 9
 
     N = size
-    current_dir = os.path.dirname(os.path.abspath(__file__))
-    edges_path = os.path.join(current_dir, "../dataset/sudoku_edges.csv")
+    edges_path = get_resource_path(os.path.join("dataset", "sudoku_edges.csv"))
     
     if not os.path.exists(edges_path):
         print(f"Error: The file does not exist at {edges_path}")
@@ -1753,7 +1752,7 @@ def open_massive_49x49_inspector():
     # 6. Verificaciones y Benchmarks
     def verify_dataset_csv():
         log("\n--- VERIFICACIÓN DE ARCHIVOS CSV (DATASET) ---")
-        dataset_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "dataset")
+        dataset_dir = get_resource_path("dataset")
         nodes_file = os.path.join(dataset_dir, "sudoku_nodes.csv")
         edges_file = os.path.join(dataset_dir, "sudoku_edges.csv")
 
@@ -2063,6 +2062,8 @@ BacktrackingLabel.pack(side=LEFT, padx=30)
 RandomBTN_Click()
 
 # Start the main Window
+main_window.update_idletasks()
+
 if __name__ == "__main__":
-    main_window.update_idletasks()
     main_window.mainloop()
+    
