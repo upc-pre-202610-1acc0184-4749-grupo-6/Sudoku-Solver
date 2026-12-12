@@ -2061,4 +2061,5 @@ RandomBTN_Click()
 
 # Start the main Window
 if __name__ == "__main__":
+    main_window.update_idletasks()
     main_window.mainloop()
