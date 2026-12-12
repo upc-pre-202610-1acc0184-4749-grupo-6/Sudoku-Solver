@@ -16,10 +16,13 @@ from solver import SudokuSolver
 from model import ConstraintGraph, SudokuBoard
 
 def get_resource_path(relative_path: str) -> str:
-    """Resolve paths both in development and inside PyInstaller / Flatpak bundles."""
     if hasattr(sys, "_MEIPASS"):
         return os.path.join(sys._MEIPASS, relative_path)
-    project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+    here = os.path.dirname(os.path.abspath(__file__))
+    local_candidate = os.path.join(here, relative_path)
+    if os.path.exists(local_candidate):
+        return local_candidate
+    project_root = os.path.abspath(os.path.join(here, ".."))
     return os.path.join(project_root, relative_path)
 
 def get_user_config_path(filename: str) -> str:
